@@ -9,6 +9,7 @@ import com.artillexstudios.axtrade.hooks.HookManager;
 import com.artillexstudios.axtrade.hooks.currency.CurrencyHook;
 import com.artillexstudios.axtrade.safety.SafetyManager;
 import com.artillexstudios.axtrade.utils.BlacklistUtils;
+import com.artillexstudios.axtrade.utils.LangPapiUtils;
 import com.artillexstudios.axtrade.utils.NumberUtils;
 import com.artillexstudios.axtrade.utils.ShulkerUtils;
 import com.artillexstudios.axtrade.utils.TaxUtils;
@@ -40,7 +41,6 @@ import java.util.Map;
 import static com.artillexstudios.axtrade.AxTrade.CONFIG;
 import static com.artillexstudios.axtrade.AxTrade.GUIS;
 import static com.artillexstudios.axtrade.AxTrade.LANG;
-import static com.artillexstudios.axtrade.AxTrade.MESSAGEUTILS;
 
 public class TradeGui extends GuiFrame {
     private static final Cooldown<Player> confirmCooldown = Cooldown.create();
@@ -166,7 +166,7 @@ public class TradeGui extends GuiFrame {
 
         if (BlacklistUtils.isBlacklisted(it)) {
             event.setCancelled(true);
-            MESSAGEUTILS.sendLang(player.getPlayer(), "trade.blacklisted-item");
+            LangPapiUtils.sendLang(player.getPlayer(), "trade.blacklisted-item", player.getPlayer(), player.getOtherPlayer().getPlayer(), Map.of());
             return;
         }
 
@@ -195,7 +195,7 @@ public class TradeGui extends GuiFrame {
 
         if (BlacklistUtils.isBlacklisted(it)) {
             event.setCancelled(true);
-            MESSAGEUTILS.sendLang(player.getPlayer(), "trade.blacklisted-item");
+            LangPapiUtils.sendLang(player.getPlayer(), "trade.blacklisted-item", player.getPlayer(), player.getOtherPlayer().getPlayer(), Map.of());
             return;
         }
 
@@ -252,7 +252,7 @@ public class TradeGui extends GuiFrame {
 
         if (filledSlots >= emptySlots) {
             event.setCancelled(true);
-            MESSAGEUTILS.sendLang(player.getPlayer(), "trade.inventory-full");
+            LangPapiUtils.sendLang(player.getPlayer(), "trade.inventory-full", player.getPlayer(), player.getOtherPlayer().getPlayer(), Map.of());
             return true;
         }
         return false;
@@ -261,7 +261,7 @@ public class TradeGui extends GuiFrame {
     private void handleCurrencyClick(String currencyStr, InventoryClickEvent event) {
         event.setCancelled(true);
         if (!SafetyManager.CURRENCY_SELECTOR.get()) {
-            MESSAGEUTILS.sendLang(player.getPlayer(), "safety");
+            LangPapiUtils.sendLang(player.getPlayer(), "safety", player.getPlayer(), player.getOtherPlayer().getPlayer(), Map.of());
             return;
         }
         player.cancel();
@@ -270,7 +270,7 @@ public class TradeGui extends GuiFrame {
         trade.prepTime = System.currentTimeMillis();
         event.getWhoClicked().closeInventory();
 
-        var lines = StringUtils.formatList(LANG.getStringList("currency-editor-sign"));
+        var lines = StringUtils.formatList(LANG.getStringList("currency-editor-sign").stream().map(line -> LangPapiUtils.apply(line, player.getPlayer(), player.getPlayer(), player.getOtherPlayer().getPlayer(), Map.of())).toList());
         lines.set(0, Component.empty());
 
         var sign = new SignInput.Builder().setLines(lines).setHandler((player1, result) -> {
@@ -279,14 +279,14 @@ public class TradeGui extends GuiFrame {
             String am = result[0];
             TradePlayer.Result addResult = player.setCurrency(currencyStr, am);
             if (addResult == TradePlayer.Result.SUCCESS) {
-                MESSAGEUTILS.sendLang(player1, "currency-editor.success");
+                LangPapiUtils.sendLang(player1, "currency-editor.success", player.getPlayer(), player.getOtherPlayer().getPlayer(), Map.of());
             } else {
                 switch (addResult) {
                     case NOT_ENOUGH_CURRENCY:
-                        MESSAGEUTILS.sendLang(player1, "currency-editor.not-enough");
+                        LangPapiUtils.sendLang(player1, "currency-editor.not-enough", player.getPlayer(), player.getOtherPlayer().getPlayer(), Map.of());
                         break;
                     default:
-                        MESSAGEUTILS.sendLang(player1, "currency-editor.failed");
+                        LangPapiUtils.sendLang(player1, "currency-editor.failed", player.getPlayer(), player.getOtherPlayer().getPlayer(), Map.of());
                         break;
                 }
             }

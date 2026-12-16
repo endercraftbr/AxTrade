@@ -4,6 +4,7 @@ import com.artillexstudios.axtrade.request.Request;
 import com.artillexstudios.axtrade.request.Requests;
 import com.artillexstudios.axtrade.trade.Trade;
 import com.artillexstudios.axtrade.trade.Trades;
+import com.artillexstudios.axtrade.utils.LangPapiUtils;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
@@ -22,7 +23,6 @@ import java.util.Iterator;
 import java.util.Map;
 
 import static com.artillexstudios.axtrade.AxTrade.CONFIG;
-import static com.artillexstudios.axtrade.AxTrade.MESSAGEUTILS;
 
 public class TradeListeners implements Listener {
 
@@ -50,7 +50,7 @@ public class TradeListeners implements Listener {
             if (request.getReceiver().equals(event.getPlayer())) {
                 iterator.remove();
                 if (!request.isActive()) continue;
-                MESSAGEUTILS.sendLang(request.getSender(), "request.expired", Map.of("%player%", request.getReceiver().getName()));
+                LangPapiUtils.sendLang(request.getSender(), "request.expired", request.getSender(), request.getReceiver(), Map.of("%player%", request.getReceiver().getName()));
             }
         }
     }

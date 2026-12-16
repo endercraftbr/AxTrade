@@ -6,6 +6,7 @@ import com.artillexstudios.axtrade.api.events.AxTradeCompleteEvent;
 import com.artillexstudios.axtrade.currency.CurrencyProcessor;
 import com.artillexstudios.axtrade.hooks.currency.CurrencyHook;
 import com.artillexstudios.axtrade.utils.HistoryUtils;
+import com.artillexstudios.axtrade.utils.LangPapiUtils;
 import com.artillexstudios.axtrade.utils.NumberUtils;
 import com.artillexstudios.axtrade.utils.SoundUtils;
 import com.artillexstudios.axtrade.utils.TaxUtils;
@@ -23,7 +24,6 @@ import java.util.Map;
 
 import static com.artillexstudios.axtrade.AxTrade.CONFIG;
 import static com.artillexstudios.axtrade.AxTrade.LANG;
-import static com.artillexstudios.axtrade.AxTrade.MESSAGEUTILS;
 
 public class Trade {
     protected final TradePlayer player1;
@@ -75,8 +75,8 @@ public class Trade {
             });
         }
         HistoryUtils.writeToHistory(String.format("Aborted: %s - %s", player1.getPlayer().getName(), player2.getPlayer().getName()));
-        MESSAGEUTILS.sendLang(player1.getPlayer(), "trade.aborted", Map.of("%player%", player2.getPlayer().getName()));
-        MESSAGEUTILS.sendLang(player2.getPlayer(), "trade.aborted", Map.of("%player%", player1.getPlayer().getName()));
+        LangPapiUtils.sendLang(player1.getPlayer(), "trade.aborted", player1.getPlayer(), player2.getPlayer(), Map.of("%player%", player2.getPlayer().getName()));
+        LangPapiUtils.sendLang(player2.getPlayer(), "trade.aborted", player1.getPlayer(), player2.getPlayer(), Map.of("%player%", player1.getPlayer().getName()));
         SoundUtils.playSound(player1.getPlayer(), "aborted");
         SoundUtils.playSound(player2.getPlayer(), "aborted");
         Scheduler.get().run(scheduledTask -> {
@@ -122,8 +122,8 @@ public class Trade {
                     return;
                 }
 
-                MESSAGEUTILS.sendLang(player1.getPlayer(), "trade.completed", Map.of("%player%", player2.getPlayer().getName()));
-                MESSAGEUTILS.sendLang(player2.getPlayer(), "trade.completed", Map.of("%player%", player1.getPlayer().getName()));
+                LangPapiUtils.sendLang(player1.getPlayer(), "trade.completed", player1.getPlayer(), player2.getPlayer(), Map.of("%player%", player2.getPlayer().getName()));
+                LangPapiUtils.sendLang(player2.getPlayer(), "trade.completed", player1.getPlayer(), player2.getPlayer(), Map.of("%player%", player1.getPlayer().getName()));
                 SoundUtils.playSound(player1.getPlayer(), "completed");
                 SoundUtils.playSound(player2.getPlayer(), "completed");
 
@@ -144,8 +144,8 @@ public class Trade {
                     }
 
                     if (CONFIG.getBoolean("enable-trade-summaries")) {
-                        MESSAGEUTILS.sendFormatted(player2.getPlayer(), LANG.getString("summary.get.currency"), Map.of("%amount%", taxedCurrencyAmount, "%currency%", currencyName));
-                        MESSAGEUTILS.sendFormatted(player1.getPlayer(), LANG.getString("summary.give.currency"), Map.of("%amount%", fullCurrencyAmount, "%currency%", currencyName));
+                        LangPapiUtils.sendFormatted(player2.getPlayer(), LANG.getString("summary.get.currency"), player1.getPlayer(), player2.getPlayer(), Map.of("%amount%", taxedCurrencyAmount, "%currency%", currencyName));
+                        LangPapiUtils.sendFormatted(player1.getPlayer(), LANG.getString("summary.give.currency"), player1.getPlayer(), player2.getPlayer(), Map.of("%amount%", fullCurrencyAmount, "%currency%", currencyName));
                     }
                 }
 
@@ -166,8 +166,8 @@ public class Trade {
                     }
 
                     if (CONFIG.getBoolean("enable-trade-summaries")) {
-                        MESSAGEUTILS.sendFormatted(player2.getPlayer(), LANG.getString("summary.give.currency"), Map.of("%amount%", fullCurrencyAmount, "%currency%", currencyName));
-                        MESSAGEUTILS.sendFormatted(player1.getPlayer(), LANG.getString("summary.get.currency"), Map.of("%amount%", taxedCurrencyAmount, "%currency%", currencyName));
+                        LangPapiUtils.sendFormatted(player2.getPlayer(), LANG.getString("summary.give.currency"), player1.getPlayer(), player2.getPlayer(), Map.of("%amount%", fullCurrencyAmount, "%currency%", currencyName));
+                        LangPapiUtils.sendFormatted(player1.getPlayer(), LANG.getString("summary.get.currency"), player1.getPlayer(), player2.getPlayer(), Map.of("%amount%", taxedCurrencyAmount, "%currency%", currencyName));
                     }
                 }
 
@@ -179,8 +179,8 @@ public class Trade {
                     int itemAm = itemStack.getAmount();
                     player1Items.add(itemAm + "x " + itemName);
                     if (CONFIG.getBoolean("enable-trade-summaries")) {
-                        MESSAGEUTILS.sendFormatted(player1.getPlayer(), LANG.getString("summary.give.item"), Map.of("%amount%", "" + itemAm, "%item%", itemName));
-                        MESSAGEUTILS.sendFormatted(player2.getPlayer(), LANG.getString("summary.get.item"), Map.of("%amount%", "" + itemAm, "%item%", itemName));
+                        LangPapiUtils.sendFormatted(player1.getPlayer(), LANG.getString("summary.give.item"), player1.getPlayer(), player2.getPlayer(), Map.of("%amount%", "" + itemAm, "%item%", itemName));
+                        LangPapiUtils.sendFormatted(player2.getPlayer(), LANG.getString("summary.get.item"), player1.getPlayer(), player2.getPlayer(), Map.of("%amount%", "" + itemAm, "%item%", itemName));
                     }
                 });
 
@@ -192,8 +192,8 @@ public class Trade {
                     int itemAm = itemStack.getAmount();
                     player2Items.add(itemAm + "x " + itemName);
                     if (CONFIG.getBoolean("enable-trade-summaries")) {
-                        MESSAGEUTILS.sendFormatted(player2.getPlayer(), LANG.getString("summary.give.item"), Map.of("%amount%", "" + itemAm, "%item%", itemName));
-                        MESSAGEUTILS.sendFormatted(player1.getPlayer(), LANG.getString("summary.get.item"), Map.of("%amount%", "" + itemAm, "%item%", itemName));
+                        LangPapiUtils.sendFormatted(player2.getPlayer(), LANG.getString("summary.give.item"), player1.getPlayer(), player2.getPlayer(), Map.of("%amount%", "" + itemAm, "%item%", itemName));
+                        LangPapiUtils.sendFormatted(player1.getPlayer(), LANG.getString("summary.get.item"), player1.getPlayer(), player2.getPlayer(), Map.of("%amount%", "" + itemAm, "%item%", itemName));
                     }
                 });
 

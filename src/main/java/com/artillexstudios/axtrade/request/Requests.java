@@ -1,10 +1,10 @@
 package com.artillexstudios.axtrade.request;
 
 import com.artillexstudios.axapi.nms.wrapper.ServerPlayerWrapper;
-import com.artillexstudios.axapi.utils.StringUtils;
 import com.artillexstudios.axtrade.api.events.AxTradeRequestEvent;
 import com.artillexstudios.axtrade.safety.SafetyManager;
 import com.artillexstudios.axtrade.trade.Trades;
+import com.artillexstudios.axtrade.utils.LangPapiUtils;
 import com.artillexstudios.axtrade.utils.SoundUtils;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
@@ -19,7 +19,6 @@ import java.util.Map;
 
 import static com.artillexstudios.axtrade.AxTrade.CONFIG;
 import static com.artillexstudios.axtrade.AxTrade.LANG;
-import static com.artillexstudios.axtrade.AxTrade.MESSAGEUTILS;
 import static com.artillexstudios.axtrade.AxTrade.TOGGLED;
 
 public class Requests {
@@ -27,7 +26,7 @@ public class Requests {
 
     public static void addRequest(@NotNull Player sender, @NotNull Player receiver) {
         if (!SafetyManager.TRADING.get()) {
-            MESSAGEUTILS.sendLang(sender, "safety");
+            LangPapiUtils.sendLang(sender, "safety", sender, receiver, Map.of());
             return;
         }
 
@@ -35,50 +34,50 @@ public class Requests {
 
         boolean disallowSameIp = CONFIG.getBoolean("disallow-same-ip-trade", false);
         if (disallowSameIp && sender.getAddress() != null && receiver.getAddress() != null && sender.getAddress().getAddress().equals(receiver.getAddress().getAddress())) {
-            MESSAGEUTILS.sendLang(sender, "request.same-ip", replacements);
+            LangPapiUtils.sendLang(sender, "request.same-ip", sender, receiver, replacements);
             return;
         }
 
         var disallowed = CONFIG.getStringList("disallowed-gamemodes");
         if (disallowed.contains(sender.getGameMode().name()) || disallowed.contains(receiver.getGameMode().name())) {
-            MESSAGEUTILS.sendLang(sender, "request.disallowed-gamemode", replacements);
+            LangPapiUtils.sendLang(sender, "request.disallowed-gamemode", sender, receiver, replacements);
             return;
         }
 
         var blacklisted = CONFIG.getStringList("blacklisted-worlds");
         if (blacklisted.contains(sender.getWorld().getName()) || blacklisted.contains(receiver.getWorld().getName())) {
-            MESSAGEUTILS.sendLang(sender, "request.blacklisted-world", replacements);
+            LangPapiUtils.sendLang(sender, "request.blacklisted-world", sender, receiver, replacements);
             return;
         }
 
         if (sender.isDead() || receiver.isDead()) {
-            MESSAGEUTILS.sendLang(sender, "request.not-accepting", replacements);
+            LangPapiUtils.sendLang(sender, "request.not-accepting", sender, receiver, replacements);
             return;
         }
 
         if (TOGGLED.getBoolean("toggled." + receiver.getUniqueId())) {
-            MESSAGEUTILS.sendLang(sender, "request.not-accepting", replacements);
+            LangPapiUtils.sendLang(sender, "request.not-accepting", sender, receiver, replacements);
             return;
         }
 
         if (TOGGLED.getBoolean("toggled." + sender.getUniqueId())) {
-            MESSAGEUTILS.sendLang(sender, "request.disabled-trading", replacements);
+            LangPapiUtils.sendLang(sender, "request.disabled-trading", sender, receiver, replacements);
             return;
         }
 
         if (sender.equals(receiver)) {
-            MESSAGEUTILS.sendLang(sender, "request.cant-trade-self", replacements);
+            LangPapiUtils.sendLang(sender, "request.cant-trade-self", sender, receiver, replacements);
             return;
         }
 
         if (Trades.isTrading(receiver) || Trades.isTrading(sender)) {
-            MESSAGEUTILS.sendLang(sender, "request.already-in-trade", replacements);
+            LangPapiUtils.sendLang(sender, "request.already-in-trade", sender, receiver, replacements);
             return;
         }
 
         int maxDist = CONFIG.getInt("trade-max-distance", 10);
         if (maxDist != -1 && (sender.getWorld() != receiver.getWorld() || maxDist < sender.getLocation().distance(receiver.getLocation()))) {
-            MESSAGEUTILS.sendLang(sender, "request.too-far", replacements);
+            LangPapiUtils.sendLang(sender, "request.too-far", sender, receiver, replacements);
             return;
         }
 
@@ -91,7 +90,7 @@ public class Requests {
                 return;
             }
             if (!request.isActive() || System.currentTimeMillis() - request.getTime() < CONFIG.getInt("trade-request-expire-seconds", 60) * 1_000L) {
-                MESSAGEUTILS.sendLang(sender, "request.already-sent", replacements);
+                LangPapiUtils.sendLang(sender, "request.already-sent", sender, receiver, replacements);
                 return;
             }
         }
@@ -102,19 +101,19 @@ public class Requests {
 
         requests.add(new Request(sender, receiver));
 
-        MESSAGEUTILS.sendLang(sender, "request.sent-sender", replacements);
+        LangPapiUtils.sendLang(sender, "request.sent-sender", sender, receiver, replacements);
 
         Map<String, String> replacements2 = Map.of("%player%", sender.getName());
         if (LANG.getSection("request.sent-receiver") == null) // this is for backwards compatibility
-            MESSAGEUTILS.sendLang(receiver, "request.sent-receiver", replacements2);
+            LangPapiUtils.sendLang(receiver, "request.sent-receiver", sender, receiver, replacements2);
         else {
             ServerPlayerWrapper receiverWrap = ServerPlayerWrapper.wrap(receiver);
-            receiverWrap.message(StringUtils.format(CONFIG.getString("prefix") + LANG.getString("request.sent-receiver.info"), replacements2));
-            receiverWrap.message(StringUtils.format(LANG.getString("request.sent-receiver.accept.message"), replacements2)
-                    .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, StringUtils.format(LANG.getString("request.sent-receiver.accept.hover"), replacements2)))
+            receiverWrap.message(LangPapiUtils.getLangComponent("request.sent-receiver.info", true, receiver, sender, receiver, replacements2));
+            receiverWrap.message(LangPapiUtils.getLangComponent("request.sent-receiver.accept.message", false, receiver, sender, receiver, replacements2)
+                .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, LangPapiUtils.getLangComponent("request.sent-receiver.accept.hover", false, receiver, sender, receiver, replacements2)))
                     .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/trade accept " + sender.getName())));
-            receiverWrap.message(StringUtils.format(LANG.getString("request.sent-receiver.deny.message"), replacements2)
-                    .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, StringUtils.format(LANG.getString("request.sent-receiver.deny.hover"), replacements2)))
+            receiverWrap.message(LangPapiUtils.getLangComponent("request.sent-receiver.deny.message", false, receiver, sender, receiver, replacements2)
+                .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, LangPapiUtils.getLangComponent("request.sent-receiver.deny.hover", false, receiver, sender, receiver, replacements2)))
                     .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/trade deny " + sender.getName())));
         }
         SoundUtils.playSound(sender, "requested");
